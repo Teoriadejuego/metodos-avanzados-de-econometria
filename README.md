@@ -2,7 +2,7 @@
 
 [Entrar en la asignatura](https://antonioalfonso.org/metodos-avanzados-de-econometria/) · [Banco de problemas](https://antonioalfonso.org/metodos-avanzados-de-econometria/Banco_Problemas.html)
 
-Antonio Alfonso · Universidad de Sevilla
+Antonio Alfonso · Universidad de Sevilla · Versión 2.0
 
 Seis bloques y treinta sesiones con simulaciones, explicaciones matriciales, ejemplos de código y problemas resueltos. El experimento de Adam y los escenarios de 2030 son ficticios.
 
