@@ -1169,6 +1169,78 @@ html.leccion-presentacion:has(#pasador) body{padding-bottom:78px}
  #pasador button:first-child{width:40px}
 }
 @media print{#pasador{display:none!important}html.leccion-presentacion:has(#pasador) body{padding-bottom:0}.ev-algoritmo li.foco-pasador{background:transparent;box-shadow:none}}
+/* Mantener una sola escena en el espacio de proyección. No modificar el documento impreso ni el ensayo cronometrado. */
+@media screen and (min-width:960px) and (min-height:600px){
+ html.resumen-activo:has(#pasador){
+   --espacio-pase:calc(100svh - var(--r60-offset,65px));
+   --pie-pase:62px;
+ }
+ html.resumen-activo:has(#pasador) article.chapter{
+   & .story-grid>.story-step,& [id$="-verosimilitud"]>.story-step,
+   & .adam-planos>.story-step,& .adam-planos>.adam-puente,
+   & .mf-apertura,& .mf52,& .r60-voto,& .r60-lecturas{
+     min-height:var(--espacio-pase);
+     align-content:center;align-items:center;
+     padding-block:8px var(--pie-pase);
+   }
+   & .story-grid>.story-step>.panel{align-self:center;position:relative;top:auto}
+   & .mf-apertura{display:grid;align-content:center}
+   & .mf52 li{padding-block:clamp(.24rem,.67vh,.62rem)}
+   & .mf52-datos{padding:clamp(16px,2.4vh,30px)}
+   & .is-adam-scroll .adam-video{
+     top:calc(var(--r60-offset,65px) + 2.6vh);margin-top:2.6vh;
+     max-width:min(100%,calc((100svh - var(--r60-offset,65px) - 255px)*1.75));
+     justify-self:center;
+   }
+   & .is-adam-scroll .adam-video canvas{width:100%}
+   & .adam-planos .story-step .beat{padding:0}
+   & .adam-planos>.story-step h3{margin-block:.2em}
+   & .pausa-activa{
+     max-width:none;width:100%;margin:0;
+     min-height:var(--espacio-pase);padding:16px 3% var(--pie-pase);
+     display:grid;align-content:center;grid-template-columns:1fr .98fr;column-gap:4%;
+   }
+   & .pausa-activa>*{grid-column:1}
+   & .pausa-activa .solucion-actividad{grid-column:2;grid-row:1/span 5;align-self:center;
+      padding:1.2em;background:#ecf4ed;border-radius:12px}
+   & .pausa-activa .solucion-actividad ol{padding-left:1.35em;margin-bottom:0}
+   & .pausa-activa .solucion-actividad p{margin-block:.24em}
+   & .pausa-activa .solucion-actividad .katex-display{margin-block:.35em}
+   & .mf-pin{padding-bottom:var(--pie-pase)}
+   & .pausa-activa[data-turno="individual"] .reloj{color:#103d35;background:#ffdc58}
+   & .pausa-activa .reloj-aviso{font-size:.92em}
+   & .mf-pin .mf-graf svg{max-height:44svh}
+   & .mf-explora .mf-graf svg{max-height:34svh}
+   & .mf-lineal .mf-texto{min-height:var(--espacio-pase);padding-bottom:var(--pie-pase)}
+   & .recorrido-d.con-scroll .story-step{padding-bottom:var(--pie-pase)}
+   & .recorrido-d .grafico-d svg{max-height:43svh}
+   & .r60-fin{padding-block:8px var(--pie-pase);min-height:var(--espacio-pase)}
+   & .r60-lecturas{align-items:stretch}
+   & .qr-sesion{min-height:var(--espacio-pase);padding-block:12px var(--pie-pase)}
+   & .aula-ensayo:not(.fijada) .aula-parada:not(.expo-fuera){
+     min-height:var(--espacio-pase);padding:10px 0 var(--pie-pase);align-items:center;
+   }
+   & .aula-ensayo:not(.fijada) .aula-paso{grid-area:1/1!important}
+   & .aula-ensayo:not(.fijada) .aula-vista{grid-area:1/2!important}
+   & .aula-ensayo.fijada .aula-vista{margin-top:-22px}
+   & .aula-ensayo.fijada .aula-paso{padding-bottom:var(--pie-pase)}
+   & .ev-fijable .ev-fijo{padding-block:12px 40px}
+ }
+}
+@media screen and (min-width:960px) and (min-height:600px) and (max-height:699px){
+ html.resumen-activo:has(#pasador) article.chapter{
+   & .mf52-datos{font-size:clamp(16px,2.52vh,18px);line-height:1.32;padding:15px 20px}
+   & .mf52-datos p{margin-block:.36em}
+   & .mf52-datos summary{padding-block:.32em}
+   & #ficticias-paralelas .mf-graf svg{max-height:39svh}
+   & .mf-explora .mf-graf svg{max-height:28svh}
+   & .story-step>.panel{padding-block:12px}
+   & .mf-formula .katex-display{margin-block:.46em}
+   & .aula-vista .aula-grafica svg{max-height:34vh}
+   & .mf-pin .mf-graf svg{max-height:37vh}
+   & .mf52 li{padding-block:.24em}
+ }
+}
 </style></head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -12451,6 +12523,8 @@ document.fonts.ready.then(ajustar);
  const sesion=document.getElementById("siete"), raiz=sesion||document.querySelector("article.chapter");
  const menu=document.querySelector(".proyeccion-nav");
  if(!raiz||!menu)return;
+ const proyector=matchMedia("(min-width: 960px) and (min-height: 600px)");
+ const pase=()=>!sesion&&proyector.matches;
  const guion={"regresion-matriz": [[4, 1.0], [4, 4.0], [2, 4.0], [5, 4.0]], "heteroscedasticidad-matriz": [[0, 1.0], [4, 24.0]], "heteroscedasticidad-prueba-3": [[null, 3.0]], "heteroscedasticidad-prueba-4": [[null, 0.0], [null, 3.0]], "autocorrelacion-matriz": [[1, 1.0], [1, 80.0], [4, 80.0], [5, 80.0]], "autocorrelacion-prueba-3": [[null, 0.0], [null, 0.8]], "autocorrelacion-prueba-4": [[null, 0.0], [null, 4.0]], "logit-probit-matriz": [[0, 1.0], [1, 4.0], [4, 4.0], [5, 4.0]], "logit-probit-prueba-3": [[null, 35.0]], "logit-probit-prueba-4": [[null, 99.0], [null, 100.0], [null, 99.0]], "panel-matriz": [[0, 1.0], [1, 9.0], [13, 9.0]], "panel-prueba-2": [[null, 0.0], [null, 2.0]], "panel-prueba-3": [[null, 2.0]]};
  const all=(e,s)=>[...e.querySelectorAll(s)], visible=e=>e&&e.offsetHeight>0;
  const medidas=e=>scrollY+e.getBoundingClientRect().top;
@@ -12466,7 +12540,7 @@ document.fonts.ready.then(ajustar);
  const limitar=y=>Math.max(0,Math.min(tope(),Math.round(y)));
  function botones(){
    prev.disabled=scrollY<4;
-   next.disabled=scrollY>=tope()-4;
+   next.disabled=scrollY>=tope()-4||(!sesion&&actual?.e.matches(".qr-sesion")&&Math.abs(scrollY-actual.y)<6);
  }
  function ajustar(input,valor){
    if(!input)return;
@@ -12495,11 +12569,11 @@ document.fonts.ready.then(ajustar);
        const linea=apilado?margen+e.querySelector(".adam-video").offsetHeight+Math.min(56,innerHeight*.09):innerHeight*.54;
        planos.forEach((plano,i)=>{
          const avance=i===2?Math.min(224,linea-margen):Math.min(110,linea-margen);
-         paso(plano,i===0?y:medidas(plano)-linea+avance);
+         paso(plano,pase()?medidas(plano)-margen:i===0?y:medidas(plano)-linea+avance);
        });
      }else if(e.matches(".mf-recorrido")){
        const textos=all(e,".mf-texto");
-       if(e.classList.contains("mf-lineal"))textos.forEach(bloque);
+       if(e.classList.contains("mf-lineal"))textos.forEach(t=>paso(t));
        else textos.forEach((t,i)=>paso(t,y+7+Math.max(360,Math.round((innerHeight-margen+7)*.77))*i));
      }else if(e.matches(".ev-recorrido,.recorrido-d,.r60-rail")){
        const fin=e.matches(".r60-rail"), corte=e.matches(".recorrido-d");
@@ -12515,18 +12589,35 @@ document.fonts.ready.then(ajustar);
      }else if(e.matches(".aula-ensayo")){
        all(e,".aula-paso").filter(visible).forEach(bloque);
      }else if(e.matches(".aula-paso,.aula-producto")&&guion[e.id]){
-       for(const [celda,valor] of guion[e.id])paso(e,y,()=>{
+       const fila=pase()&&e.closest(".aula-ensayo:not(.fijada)")?e.closest(".aula-parada"):e;
+       for(const [celda,valor] of guion[e.id])paso(e,medidas(fila)-margen,()=>{
          if(celda!==null)all(e,'.mx-der button')[celda]?.click();
          ajustar((e.closest(".aula-parada")||e).querySelector('input[type="range"]'),valor);
        });
-     }else if(e.matches(".pausa-activa,.s-pausa,.mf52")&&e.querySelector(".solucion-actividad,.mf52-datos details,.s-pausa details")){
+     }else if(e.matches(".pausa-activa")){
+       // El mando permite presentar la tarea, dar un minuto, comparar y por último corregir.
+       const reloj=e.querySelector('.reloj-control'),sol=e.querySelector('.solucion-actividad');
+       const aviso=e.querySelector('.reloj-aviso'),reinicio=e.querySelector('.reloj-reinicio');
+       for(const turno of ["enunciado","individual","pareja","solucion"])paso(e,y,()=>{
+         if(reloj.textContent.includes("Pausar"))reloj.click();
+         e.dataset.turno=turno;
+         sol.open=turno==="solucion";
+         if(turno==="enunciado"||turno==="individual")reinicio.click();
+         if(turno==="individual")reloj.click();
+         if(turno==="pareja")aviso.value="En parejas · Comparad el primer paso y explicadlo con vuestras palabras.";
+         if(turno==="solucion"){
+           aviso.value="";
+           if(!pase()&&e.offsetHeight>alto)return medidas(sol)-margen;
+         }
+       });
+     }else if(e.matches(".s-pausa,.mf52")&&e.querySelector(".solucion-actividad,.mf52-datos details,.s-pausa details")){
        const ds=all(e,'.solucion-actividad,.mf52-datos details,.s-pausa details');
        for(let i=0;i<=ds.length;i++)paso(e,y,()=>{
          ds.forEach((d,j)=>d.open=j<i);
-         if(i&&e.offsetHeight>alto)return medidas(ds[i-1])-margen;
+         if(i&&e.offsetHeight>alto+55&&!pase())return medidas(ds[i-1])-margen;
        });
      }else if(e.matches(".mf52")&&e.querySelector(".ev-algoritmo")){
-       all(e,".ev-algoritmo li").forEach(li=>paso(e,Math.max(y,medidas(li)+li.offsetHeight-innerHeight+78),()=>{li.classList.add("foco-pasador")}));
+       all(e,".ev-algoritmo li").forEach(li=>paso(e,pase()?y:Math.max(y,medidas(li)+li.offsetHeight-innerHeight+78),()=>{li.classList.add("foco-pasador")}));
      }else if(e.matches(".s-escena")){
        if(matchMedia("(max-width:850px), (max-height:575px)").matches){
          const grafico=e.querySelector(".s-visor");
@@ -12550,7 +12641,7 @@ document.fonts.ready.then(ajustar);
      }else if(e.matches(".cierre-practica")){
        paso(e);const v=e.querySelector(".valoracion");if(visible(v))paso(v);
      }else if(e.matches(".s-practica,.s-inicio,.story-step,.r60-voto,.r60-lecturas,.mf52,.qr-sesion,.mf-apertura")){
-       if(h>alto+55)tramo(e,y,y+h);else paso(e);
+       if(!pase()&&h>alto+55)tramo(e,y,y+h);else paso(e);
      }
    }
    for(const e of raiz.children)bloque(e);
@@ -12579,7 +12670,7 @@ document.fonts.ready.then(ajustar);
    temporizador=setTimeout(()=>{destino=null;botones()},animar?1000:0);
    botones();
  }
- function libre(){actual=null;destino=null}
+ function libre(){actual=null;destino=null;botones()}
  prev.onclick=()=>mover(-1);next.onclick=()=>mover(1);
  addEventListener("scroll",botones,{passive:true});
  for(const tipo of ["wheel","touchstart","resize","hashchange"])addEventListener(tipo,libre,{passive:true});
@@ -12592,7 +12683,7 @@ document.fonts.ready.then(ajustar);
    if(t.closest("button,a,summary,input")&&[" ","Enter"].includes(ev.key))return;
    const d=["PageDown","ArrowRight","ArrowDown","Enter"," "].includes(ev.key)?1:
            ["PageUp","ArrowLeft","ArrowUp","Backspace"].includes(ev.key)?-1:0;
-   if(!d)return;
+   if(!d||d>0&&next.disabled)return;
    ev.preventDefault();if(!ev.repeat)mover(ev.shiftKey&&ev.key===" "?-1:d);
  });
  botones();addEventListener("load",botones);
