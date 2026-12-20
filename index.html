@@ -1151,6 +1151,24 @@ body:has(.banco-tema) main.wrap>p:not(.caso-base){max-width:78ch;margin:.7rem 0 
 .rp-destino{scroll-margin-top:1.6rem}
 @media(min-width:781px) and (min-height:630px){.rp-ficha{--rp-top:clamp(72px,18svh,200px)}}
 @media print{.rp-enlace{display:none}}
+</style><style>#pasador{position:fixed;z-index:97;bottom:max(15px,env(safe-area-inset-bottom));right:max(18px,env(safe-area-inset-right));display:flex;align-items:center;gap:6px;isolation:isolate}
+#pasador button{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:650 15px/1 "DM Sans",system-ui,sans-serif;cursor:pointer;min-height:44px;padding:0 16px 0 19px;border-radius:32px;border:1px solid #fff9;background:#093f36;color:#fff;box-shadow:0 3px 14px #14372a24;transition:background .16s,transform .16s}
+#pasador button:first-child{padding:0;width:44px;background:#fff;color:#0c493c;border-color:#aec6be}
+#pasador svg{width:19px;height:19px;flex-shrink:0;color:#ffda4c}
+#pasador button:first-child svg{transform:rotate(180deg);color:inherit}
+#pasador button:disabled{display:none}
+#pasador button:hover{background:#ffdb58;color:#123d32}
+#pasador button:hover svg{color:inherit}
+#pasador button:active{transform:scale(.97)}
+#pasador button:focus-visible{outline:3px solid #dc8e00;outline-offset:3px}
+.ev-algoritmo li.foco-pasador{background:#fff0b5;box-shadow:-5px 0 #e8aa00;color:#103e38}
+html.leccion-presentacion:has(#pasador) body{padding-bottom:78px}
+@media(max-width:750px),(max-height:560px){
+ #pasador{right:10px;bottom:max(9px,env(safe-area-inset-bottom))}
+ #pasador button{font-size:13px;padding:0 12px;gap:6px;min-height:40px}
+ #pasador button:first-child{width:40px}
+}
+@media print{#pasador{display:none!important}html.leccion-presentacion:has(#pasador) body{padding-bottom:0}.ev-algoritmo li.foco-pasador{background:transparent;box-shadow:none}}
 </style></head>
 <body>
 <div class="progress" aria-hidden="true"></div>
@@ -12425,5 +12443,158 @@ document.fonts.ready.then(ajustar);
  abrirCaso();
  document.fonts.ready.then(update);
  update();
+})();
+</script><script>// Recorrido por escenas para mando, teclado y puntero. El scroll sigue siendo libre.
+(()=>{
+ const qs=new URLSearchParams(location.search);
+ if(!document.documentElement.classList.contains("leccion-presentacion"))return;
+ const sesion=document.getElementById("siete"), raiz=sesion||document.querySelector("article.chapter");
+ const menu=document.querySelector(".proyeccion-nav");
+ if(!raiz||!menu)return;
+ const guion={"regresion-matriz": [[4, 1.0], [4, 4.0], [2, 4.0], [5, 4.0]], "heteroscedasticidad-matriz": [[0, 1.0], [4, 24.0]], "heteroscedasticidad-prueba-3": [[null, 3.0]], "heteroscedasticidad-prueba-4": [[null, 0.0], [null, 3.0]], "autocorrelacion-matriz": [[1, 1.0], [1, 80.0], [4, 80.0], [5, 80.0]], "autocorrelacion-prueba-3": [[null, 0.0], [null, 0.8]], "autocorrelacion-prueba-4": [[null, 0.0], [null, 4.0]], "logit-probit-matriz": [[0, 1.0], [1, 4.0], [4, 4.0], [5, 4.0]], "logit-probit-prueba-3": [[null, 35.0]], "logit-probit-prueba-4": [[null, 99.0], [null, 100.0], [null, 99.0]], "panel-matriz": [[0, 1.0], [1, 9.0], [13, 9.0]], "panel-prueba-2": [[null, 0.0], [null, 2.0]], "panel-prueba-3": [[null, 2.0]]};
+ const all=(e,s)=>[...e.querySelectorAll(s)], visible=e=>e&&e.offsetHeight>0;
+ const medidas=e=>scrollY+e.getBoundingClientRect().top;
+ const reducida=matchMedia("(prefers-reduced-motion: reduce)");
+ const panel=document.createElement("nav");
+ panel.id="pasador";panel.setAttribute("aria-label","Avance de la presentación");
+ const flecha='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ panel.innerHTML='<button type="button" aria-label="Anterior" title="Anterior · Re Pág o ←" aria-keyshortcuts="PageUp ArrowLeft">'+flecha+'</button><button type="button" title="Siguiente · Av Pág, → o espacio" aria-keyshortcuts="PageDown ArrowRight Space"><span>Siguiente</span>'+flecha+'</button>';
+ document.body.append(panel);
+ const [prev,next]=panel.children;
+ const tope=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight);
+ let actual=null,destino=null,indice=0,temporizador;
+ const limitar=y=>Math.max(0,Math.min(tope(),Math.round(y)));
+ function botones(){
+   prev.disabled=scrollY<4;
+   next.disabled=scrollY>=tope()-4;
+ }
+ function ajustar(input,valor){
+   if(!input)return;
+   input.value=valor;
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+ // Se calculan las posiciones con el tamaño real del proyector y los desplegables abiertos.
+ function recorrido(){
+   const margen=menu.getBoundingClientRect().bottom+12, alto=Math.max(150,innerHeight-margen-12);
+   const lista=[];
+   function paso(e,y=medidas(e)-margen,accion=null){
+     lista.push({e,y:limitar(y),accion});
+   }
+   function tramo(e,inicio,fin){
+     const n=Math.max(1,Math.ceil((fin-inicio)/(alto*.81)));
+     for(let i=0;i<n;i++)paso(e,inicio+(fin-inicio)*i/n);
+   }
+   function bloque(e){
+     if(!visible(e))return;
+     const y=medidas(e)-margen,h=e.offsetHeight;
+     if(e.matches(".story-grid,.adam-planos,#colinealidad,[id$='-verosimilitud'],.r60-extra")){
+       for(const el of e.children)bloque(el);
+     }else if(e.matches(".adam-sequence,#s-nativo")&&e.querySelector(".adam-planos")){
+       const planos=all(e,".adam-planos > *").filter(visible);
+       const apilado=getComputedStyle(e.querySelector(".adam-sequence")||e).display==="flex";
+       const linea=apilado?margen+e.querySelector(".adam-video").offsetHeight+Math.min(56,innerHeight*.09):innerHeight*.54;
+       planos.forEach((plano,i)=>{
+         const avance=i===2?Math.min(224,linea-margen):Math.min(110,linea-margen);
+         paso(plano,i===0?y:medidas(plano)-linea+avance);
+       });
+     }else if(e.matches(".mf-recorrido")){
+       const textos=all(e,".mf-texto");
+       if(e.classList.contains("mf-lineal"))textos.forEach(bloque);
+       else textos.forEach((t,i)=>paso(t,y+7+Math.max(360,Math.round((innerHeight-margen+7)*.77))*i));
+     }else if(e.matches(".ev-recorrido,.recorrido-d,.r60-rail")){
+       const fin=e.matches(".r60-rail"), corte=e.matches(".recorrido-d");
+       const fijo=e.firstElementChild,espacio=h-fijo.offsetHeight;
+       const botones=all(e,fin?".r60-compara button":".ev-mando button");
+       const fracciones=corte?[.045,.30,.57,.91]:fin&&botones.length===2?[.08,.92]:[.06,.5,.94];
+       if(espacio>80 && (fin||corte||e.classList.contains("ev-fijable"))){
+         const top=parseFloat(getComputedStyle(fijo).top)||margen;
+         fracciones.forEach(v=>paso(e,medidas(e)-top+espacio*v));
+       }else if(fin||(!corte&&botones.length===3&&!reducida.matches)){
+         botones.forEach(b=>paso(e,y,()=>b.click()));
+       }else tramo(e,y,y+h);
+     }else if(e.matches(".aula-ensayo")){
+       all(e,".aula-paso").filter(visible).forEach(bloque);
+     }else if(e.matches(".aula-paso,.aula-producto")&&guion[e.id]){
+       for(const [celda,valor] of guion[e.id])paso(e,y,()=>{
+         if(celda!==null)all(e,'.mx-der button')[celda]?.click();
+         ajustar((e.closest(".aula-parada")||e).querySelector('input[type="range"]'),valor);
+       });
+     }else if(e.matches(".pausa-activa,.s-pausa,.mf52")&&e.querySelector(".solucion-actividad,.mf52-datos details,.s-pausa details")){
+       const ds=all(e,'.solucion-actividad,.mf52-datos details,.s-pausa details');
+       for(let i=0;i<=ds.length;i++)paso(e,y,()=>{
+         ds.forEach((d,j)=>d.open=j<i);
+         if(i&&e.offsetHeight>alto)return medidas(ds[i-1])-margen;
+       });
+     }else if(e.matches(".mf52")&&e.querySelector(".ev-algoritmo")){
+       all(e,".ev-algoritmo li").forEach(li=>paso(e,Math.max(y,medidas(li)+li.offsetHeight-innerHeight+78),()=>{li.classList.add("foco-pasador")}));
+     }else if(e.matches(".s-escena")){
+       if(matchMedia("(max-width:850px), (max-height:575px)").matches){
+         const grafico=e.querySelector(".s-visor");
+         const fin=medidas(grafico)-innerHeight*.23;
+         tramo(e,y,fin);paso(e,fin);
+       }else{
+         const fin=y+Math.max(0,h-innerHeight*.88+margen);
+         tramo(e,y,fin);paso(e,fin);
+       }
+     }else if(e.matches(".ev-cuentas")){
+       const marcas=all(e,":scope>h3,:scope>.ev-recorrido").filter(visible);
+       if(!marcas.length){tramo(e,y,y+h);return}
+       marcas.forEach((a,i)=>{
+         if(a.matches(".ev-recorrido")){
+           bloque(a);
+           if(a.nextElementSibling && a.nextElementSibling!==marcas[i+1])tramo(a.nextElementSibling,medidas(a)+a.offsetHeight,marcas[i+1]?medidas(marcas[i+1])-margen:y+h);
+         }else tramo(a,i?medidas(a)-margen:y,marcas[i+1]?medidas(marcas[i+1])-margen:y+h);
+       });
+     }else if(e.matches(".s-fin")){
+       paso(e);all(e,".lecturas-sesion,.qr-sesion").filter(visible).forEach(a=>paso(a));
+     }else if(e.matches(".cierre-practica")){
+       paso(e);const v=e.querySelector(".valoracion");if(visible(v))paso(v);
+     }else if(e.matches(".s-practica,.s-inicio,.story-step,.r60-voto,.r60-lecturas,.mf52,.qr-sesion,.mf-apertura")){
+       if(h>alto+55)tramo(e,y,y+h);else paso(e);
+     }
+   }
+   for(const e of raiz.children)bloque(e);
+   if(sesion){
+     const guia=sesion.querySelector(".claves2030");
+     if(visible(guia))paso(guia);
+   }
+   lista.sort((a,b)=>a.y-b.y);
+   return lista;
+ }
+ function mover(sentido){
+   const lista=recorrido();
+   const pos=destino??scrollY;
+   const cerca=actual&&lista[indice]?.e===actual.e&&Math.abs(pos-actual.y)<18;
+   let j=cerca?indice+sentido:sentido>0?lista.findIndex(p=>p.y>pos+20):lista.findLastIndex(p=>p.y<pos-20);
+   if(cerca)while(lista[j]&&Math.abs(lista[j].y-pos)<8&&!lista[j].accion)j+=sentido;
+   const p=lista[j];
+   raiz.querySelector(".foco-pasador")?.classList.remove("foco-pasador");
+   let y=p?p.y:sentido>0?tope():0;
+   const ajuste=p?.accion?.();
+   if(Number.isFinite(ajuste))y=ajuste;
+   destino=limitar(y);indice=j;actual=p?{e:p.e,y:destino}:null;
+   const animar=!reducida.matches&&Math.abs(destino-scrollY)>4;
+   window.scrollTo({top:destino,behavior:animar?"smooth":"instant"});
+   clearTimeout(temporizador);
+   temporizador=setTimeout(()=>{destino=null;botones()},animar?1000:0);
+   botones();
+ }
+ function libre(){actual=null;destino=null}
+ prev.onclick=()=>mover(-1);next.onclick=()=>mover(1);
+ addEventListener("scroll",botones,{passive:true});
+ for(const tipo of ["wheel","touchstart","resize","hashchange"])addEventListener(tipo,libre,{passive:true});
+ addEventListener("pointerdown",e=>{if(!panel.contains(e.target)&&!(e.target instanceof Element && e.target.closest("button,input,summary")))libre()});
+ addEventListener("keydown",ev=>{
+   if(ev.defaultPrevented||ev.altKey||ev.ctrlKey||ev.metaKey||ev.isComposing||document.querySelector("dialog[open]"))return;
+   const t=ev.target;
+   if(t.isContentEditable||t.closest('textarea,select,input:not([type="range"]):not([type="radio"]):not([type="checkbox"]),[role="textbox"]'))return;
+   if(t.closest('input,[role="slider"],[role="tab"]')&&ev.key.startsWith("Arrow"))return;
+   if(t.closest("button,a,summary,input")&&[" ","Enter"].includes(ev.key))return;
+   const d=["PageDown","ArrowRight","ArrowDown","Enter"," "].includes(ev.key)?1:
+           ["PageUp","ArrowLeft","ArrowUp","Backspace"].includes(ev.key)?-1:0;
+   if(!d)return;
+   ev.preventDefault();if(!ev.repeat)mover(ev.shiftKey&&ev.key===" "?-1:d);
+ });
+ botones();addEventListener("load",botones);
 })();
 </script></body></html>
